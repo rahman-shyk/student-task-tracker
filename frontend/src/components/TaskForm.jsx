@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { PlusIcon } from './Icons.jsx';
 
 const EMPTY = { title: '', description: '', priority: 'Medium', dueDate: '', status: 'Pending' };
 
@@ -56,8 +57,11 @@ export default function TaskForm({ editingTask, onSubmit, onCancel }) {
   };
 
   return (
-    <form className="card form" onSubmit={handleSubmit} noValidate>
-      <h2>{editingTask ? 'Edit task' : 'Add a new task'}</h2>
+    <form className={`card form ${editingTask ? 'is-editing' : ''}`} onSubmit={handleSubmit} noValidate>
+      <div className="form-head">
+        <h2>{editingTask ? 'Edit task' : 'Add a new task'}</h2>
+        <p>{editingTask ? 'Update the details and save your changes.' : 'Capture an assignment, quiz or deadline.'}</p>
+      </div>
 
       <label htmlFor="title">Title *</label>
       <input id="title" name="title" value={values.title} onChange={handleChange}
@@ -92,7 +96,7 @@ export default function TaskForm({ editingTask, onSubmit, onCancel }) {
           <label htmlFor="status">Status</label>
           <select id="status" name="status" value={values.status} onChange={handleChange}>
             <option>Pending</option>
-            <option>Done</option>
+            <option value="Done">Completed</option>
           </select>
         </>
       )}
@@ -100,7 +104,8 @@ export default function TaskForm({ editingTask, onSubmit, onCancel }) {
       {submitError && <p className="alert alert-error">{submitError}</p>}
 
       <div className="form-actions">
-        <button type="submit" className="btn btn-primary" disabled={saving}>
+        <button type="submit" className="btn btn-primary btn-block" disabled={saving}>
+          {!saving && !editingTask && <PlusIcon width={16} height={16} />}
           {saving ? 'Saving…' : editingTask ? 'Save changes' : 'Add task'}
         </button>
         {editingTask && (
