@@ -13,11 +13,14 @@ const allowedOrigins = [...new Set([
   ...DEFAULT_ORIGINS,
   ...(process.env.CORS_ORIGIN || '').split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean),
 ])];
+const VERCEL_PREVIEW_RE = /^https:\/\/student-task-tracker-[a-z0-9-]+-abdul-rahmans-projects-11187a9c\.vercel\.app$/;
 
 app.use(cors({
   origin(origin, callback) {
     // allow tools without an Origin header (Postman, curl, health checks)
     if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) return callback(null, true);
+    // also allow this project's own Vercel preview deployments
+    if (VERCEL_PREVIEW_RE.test(origin)) return callback(null, true);
     return callback(null, false);
   },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
