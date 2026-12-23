@@ -1,0 +1,12 @@
+node_modules/
+venv/
+.venv/
+dist/
+build/
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+coverage/
+*.zip
