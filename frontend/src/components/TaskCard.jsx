@@ -47,7 +47,7 @@ export default function TaskCard({ task, onToggle, onEdit, onDelete, busy, editi
       </p>
 
       <div className="task-actions">
-        <button className={`btn btn-sm ${done ? 'btn-ghost' : 'btn-primary'}`} onClick={() => onToggle(task)} disabled={busy}>
+        <button className={`btn btn-sm ${done ? 'btn-ghost' : 'btn-soft'}`} onClick={() => onToggle(task)} disabled={busy}>
           {done ? <UndoIcon width={15} height={15} /> : <CheckIcon width={15} height={15} />}
           {done ? 'Mark pending' : 'Mark complete'}
         </button>
