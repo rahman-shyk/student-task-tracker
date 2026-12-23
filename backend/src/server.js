@@ -42,4 +42,9 @@ app.use((err, req, res, next) => {
   return res.status(500).json({ message: 'Internal server error' });
 });
 
-app.listen(PORT, () => console.log(`Student Task Tracker API listening on port ${PORT}`));
+// On Vercel the platform runs the exported app; everywhere else (local, Render) we listen on PORT.
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => console.log(`Student Task Tracker API listening on port ${PORT}`));
+}
+
+export default app;
