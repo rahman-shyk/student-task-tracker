@@ -7,8 +7,8 @@ Built for the **Web Technologies Lab — Final Term (Fall 2026)**, Option **A: S
 
 | | Link |
 |---|---|
-| Live app | https://student-task-tracker-web.onrender.com |
-| Live API | https://student-task-tracker-api.onrender.com/api/items |
+| Live app | https://student-task-tracker-web.vercel.app |
+| Live API | https://student-task-tracker-api-sandy.vercel.app/api/items |
 | GitHub | https://github.com/rahman-shyk/student-task-tracker |
 
 ## Features
@@ -30,7 +30,7 @@ Built for the **Web Technologies Lab — Final Term (Fall 2026)**, Option **A: S
 | Frontend | React 19 + Vite |
 | Backend | Node.js + Express 5 (separate REST API server) |
 | Database | Supabase (PostgreSQL) |
-| Hosting | Render (Static Site for frontend, Web Service for backend) |
+| Hosting | Vercel (two separate projects: frontend and backend API) |
 
 The frontend talks **only** to the Express API; **only** the backend connects to Supabase.
 
@@ -131,9 +131,13 @@ Base URL: `/api/items`
 
 Example error: `{ "message": "Task not found" }`
 
-## Deployment (Render)
+## Deployment (Vercel)
 
-- **Backend** — Web Service, root directory `backend`, build `npm install`, start `npm start`,
-  env vars `SUPABASE_URL`, `SUPABASE_KEY`, `CORS_ORIGIN`.
-- **Frontend** — Static Site, root directory `frontend`, build `npm install && npm run build`,
-  publish directory `dist`, env var `VITE_API_URL` = live API URL.
+Render was the first choice, but it refused to create even a free service without a payment card,
+so both parts are deployed on Vercel as **two separate projects** from this repository:
+
+- **Backend** — project `student-task-tracker-api`, root directory `backend`, framework preset Express
+  (the Express app is exported from `src/server.js`). Environment variables: `SUPABASE_URL`,
+  `SUPABASE_KEY`, `CORS_ORIGIN`. The same code also runs on Render/locally via `npm start`.
+- **Frontend** — project `student-task-tracker-web`, root directory `frontend`, preset Vite,
+  output `dist`. The production API URL is in `frontend/.env.production` (`VITE_API_URL`, not a secret).

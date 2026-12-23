@@ -7,8 +7,12 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // CORS: allow only the configured frontend origins (comma-separated in CORS_ORIGIN)
-const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
-  .split(',').map((o) => o.trim()).filter(Boolean);
+// The live frontend and local dev server are always allowed; CORS_ORIGIN can add more.
+const DEFAULT_ORIGINS = ['https://student-task-tracker-web.vercel.app', 'http://localhost:5173'];
+const allowedOrigins = [...new Set([
+  ...DEFAULT_ORIGINS,
+  ...(process.env.CORS_ORIGIN || '').split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean),
+])];
 
 app.use(cors({
   origin(origin, callback) {
