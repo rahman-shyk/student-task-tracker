@@ -1,9 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import Navbar from './components/Navbar.jsx';
 import Header from './components/Header.jsx';
 import TaskForm from './components/TaskForm.jsx';
 import FilterBar from './components/FilterBar.jsx';
 import TaskList from './components/TaskList.jsx';
+import ConfirmDialog from './components/ConfirmDialog.jsx';
+import Footer from './components/Footer.jsx';
 import { getTasks, createTask, updateTask, setTaskStatus, deleteTask } from './api/tasks.js';
+
+const THEME_KEY = 'stt-theme';
+
+function initialTheme() {
+  const attr = document.documentElement.getAttribute('data-theme');
+  if (attr === 'light' || attr === 'dark') return attr;
+  return 'light';
+}
 
 export default function App() {
   const [tasks, setTasks] = useState([]);
@@ -14,6 +25,14 @@ export default function App() {
   const [busyId, setBusyId] = useState(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [pendingDelete, setPendingDelete] = useState(null);
+  const [theme, setTheme] = useState(initialTheme);
+
+  // Apply and remember the selected theme
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try { localStorage.setItem(THEME_KEY, theme); } catch { /* storage unavailable */ }
+  }, [theme]);
 
   const loadTasks = useCallback(async () => {
     setLoading(true);
@@ -75,8 +94,12 @@ export default function App() {
     }
   };
 
-  const handleDelete = async (task) => {
-    if (!window.confirm(`Delete "${task.title}"? This cannot be undone.`)) return;
+  // Delete asks for confirmation in a modal first
+  const handleDelete = (task) => setPendingDelete(task);
+
+  const confirmDelete = async () => {
+    const task = pendingDelete;
+    if (!task) return;
     setBusyId(task.id);
     try {
       await deleteTask(task.id);
@@ -87,40 +110,66 @@ export default function App() {
       setNotice({ type: 'error', text: err.message });
     } finally {
       setBusyId(null);
+      setPendingDelete(null);
     }
   };
 
+  const cancelDelete = useCallback(() => setPendingDelete(null), []);
+
   const handleEdit = (task) => {
     setEditingTask(task);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById('tasks')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
-    <>
-      <Header total={counts.All} pending={counts.Pending} done={counts.Done} />
-      <main className="container">
-        {notice && <div className={`toast toast-${notice.type}`} role="status">{notice.text}</div>}
-        <div className="layout">
-          <aside>
-            <TaskForm editingTask={editingTask} onSubmit={handleSubmit} onCancel={() => setEditingTask(null)} />
-          </aside>
-          <section>
-            <FilterBar search={search} onSearch={setSearch} status={statusFilter} onStatus={setStatusFilter} counts={counts} />
-            <TaskList
-              tasks={visibleTasks}
-              loading={loading}
-              error={error}
-              onRetry={loadTasks}
-              busyId={busyId}
-              hasAnyTasks={tasks.length > 0}
-              onToggle={handleToggle}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
-            />
-          </section>
-        </div>
+    <div id="top" className="app">
+      <Navbar theme={theme} onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))} />
+
+      <main className="container main">
+        <Header total={counts.All} pending={counts.Pending} done={counts.Done} loading={loading} />
+
+        <section id="tasks" className="tasks-section">
+          <div className="section-head">
+            <div>
+              <h2>Tasks</h2>
+              <p>Add, search, filter and update your coursework.</p>
+            </div>
+          </div>
+          <div className="layout">
+            <aside className="layout-form">
+              <TaskForm editingTask={editingTask} onSubmit={handleSubmit} onCancel={() => setEditingTask(null)} />
+            </aside>
+            <div className="layout-list">
+              <FilterBar search={search} onSearch={setSearch} status={statusFilter} onStatus={setStatusFilter} counts={counts} />
+              <TaskList
+                tasks={visibleTasks}
+                loading={loading}
+                error={error}
+                onRetry={loadTasks}
+                busyId={busyId}
+                editingId={editingTask?.id}
+                hasAnyTasks={tasks.length > 0}
+                onToggle={handleToggle}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+              />
+            </div>
+          </div>
+        </section>
       </main>
-      <footer className="footer">Web Technologies Lab — Final Term · Abdul Rahman (2622-4CS-022)</footer>
-    </>
+
+      <Footer />
+
+      {notice && <div className={`toast toast-${notice.type}`} role="status">{notice.text}</div>}
+
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        title="Delete this task?"
+        message={pendingDelete ? `"${pendingDelete.title}" will be permanently removed. This cannot be undone.` : ''}
+        onConfirm={confirmDelete}
+        onCancel={cancelDelete}
+        busy={Boolean(pendingDelete) && busyId === pendingDelete?.id}
+      />
+    </div>
   );
 }
